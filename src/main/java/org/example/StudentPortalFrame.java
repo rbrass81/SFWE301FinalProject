@@ -1,8 +1,5 @@
 package org.example;
 
-public class DashboardController {
-}
-
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
