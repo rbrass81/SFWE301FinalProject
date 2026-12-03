@@ -23,7 +23,7 @@ public class RegisterController {
     private Label registerErrorLabel;
 
     @FXML
-    private void handleRegistration() {
+    private void handleRegistration(ActionEvent event) throws IOException {
         String username = registerEmailField.getText();
         String password = registerPasswordField.getText();
         String confirmation = confirmPasswordField.getText();
@@ -36,6 +36,26 @@ public class RegisterController {
         if (!password.equals(confirmation)) {
             registerErrorLabel.setText("Please enter matching passwords.");
             return;
+        }
+
+        boolean registered = UserDatabase.register(
+                registerEmailField.getText(),
+                registerPasswordField.getText()
+        );
+
+        if (registered) {
+            Parent root = FXMLLoader.load(
+                    getClass().getResource("/fxml/RegistrationSuccess.fxml")
+            );
+
+            Stage stage = (Stage) ((Node) event.getSource())
+                    .getScene().getWindow();
+
+            stage.setScene(new Scene(root));
+            stage.show();
+
+        } else {
+            registerErrorLabel.setText("Email already registered.");
         }
     }
 
