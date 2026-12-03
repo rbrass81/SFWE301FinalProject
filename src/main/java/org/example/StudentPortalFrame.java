@@ -138,7 +138,7 @@ public class StudentPortalFrame extends JFrame {
     private final JTable uploadsTable = new JTable(uploadsTableModel);
 
     public StudentPortalFrame(StudentFrontEndService service, StudentProfile initialProfile) {
-        super("Student Portal — Profile & Documents");
+        super("Student Portal — UASAMS");
         this.service = Objects.requireNonNull(service, "service must not be null");
         this.currentProfile = Objects.requireNonNull(initialProfile, "initialProfile must not be null");
 
@@ -147,7 +147,7 @@ public class StudentPortalFrame extends JFrame {
         wireEvents();
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(700, 520);
+        setSize(900, 720);
         setLocationRelativeTo(null);
     }
 
@@ -206,8 +206,16 @@ public class StudentPortalFrame extends JFrame {
         uploadPanel.add(uploadTopBar, BorderLayout.NORTH);
         uploadPanel.add(tableScrollPane, BorderLayout.CENTER);
 
-        add(profilePanel, BorderLayout.NORTH);
-        add(uploadPanel, BorderLayout.CENTER);
+        // Requirements 3-5: Scholarship search, filtering and details.
+        // Keep the existing Requirements 6-7 controls together in their own tab.
+        JPanel profileAndDocuments = new JPanel(new BorderLayout(12, 12));
+        profileAndDocuments.add(profilePanel, BorderLayout.NORTH);
+        profileAndDocuments.add(uploadPanel, BorderLayout.CENTER);
+
+        JTabbedPane portalTabs = new JTabbedPane();
+        portalTabs.addTab("Scholarships", new SearchController());
+        portalTabs.addTab("Profile & Documents", profileAndDocuments);
+        add(portalTabs, BorderLayout.CENTER);
     }
 
     private void wireEvents() {
