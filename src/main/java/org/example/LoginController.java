@@ -11,6 +11,7 @@ import javafx.scene.Node;
 import javafx.stage.Stage;
 import javafx.event.ActionEvent;
 import java.io.IOException;
+import javax.swing.SwingUtilities;
 
 public class LoginController {
 
@@ -37,8 +38,23 @@ public class LoginController {
         boolean loginSuccessful = UserDatabase.login(usernameField.getText(),passwordField.getText());
 
         if (loginSuccessful) {
-            errorLabel.setText("Log in Successful");
-            //Enter dashboard
+            SwingUtilities.invokeLater(() -> {
+                StudentFrontEndService service = new MockStudentFrontEndService();
+
+                StudentProfile student = new StudentProfile(
+                        username,
+                        "Undeclared",
+                        0.0
+                );
+
+                new StudentPortalFrame(service, student).setVisible(true);
+            });
+
+            Stage stage = (Stage) ((Node) event.getSource())
+                    .getScene().getWindow();
+
+            stage.hide();
+
         }
         else {
             errorLabel.setText("Incorrect username or password.");
