@@ -11,7 +11,8 @@ import javafx.scene.Node;
 import javafx.stage.Stage;
 import javafx.event.ActionEvent;
 import java.io.IOException;
-import javax.swing.SwingUtilities;
+import java.nio.file.Path;
+import java.net.URISyntaxException;
 
 public class LoginController {
 
@@ -38,22 +39,20 @@ public class LoginController {
         boolean loginSuccessful = UserDatabase.login(usernameField.getText(),passwordField.getText());
 
         if (loginSuccessful) {
-            SwingUtilities.invokeLater(() -> {
-                StudentFrontEndService service = new MockStudentFrontEndService();
-
-                StudentProfile student = new StudentProfile(
-                        username,
-                        "Undeclared",
-                        0.0
-                );
-
-                new StudentPortalFrame(service, student).setVisible(true);
-            });
-
-            Stage stage = (Stage) ((Node) event.getSource())
-                    .getScene().getWindow();
-
-            stage.hide();
+            // Run Swing in a separate JVM to avoid JavaFX/AWT conflicts on macOS.
+            try {
+                String javaExecutable = Path.of(System.getProperty("java.home"), "bin",
+                        System.getProperty("os.name").startsWith("Windows") ? "java.exe" : "java").toString();
+                String classes = Path.of(LoginController.class.getProtectionDomain()
+                        .getCodeSource().getLocation().toURI()).toString();
+                new ProcessBuilder(javaExecutable, "-cp", classes,
+                        "org.example.StudentPortalFrame", username)
+                        .inheritIO().start();
+                Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+                stage.close();
+            } catch (IOException | URISyntaxException ex) {
+                errorLabel.setText("Unable to open student portal: " + ex.getMessage());
+            }
 
         }
         else {

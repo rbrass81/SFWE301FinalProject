@@ -330,7 +330,9 @@ public class StudentPortalFrame extends JFrame {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             StudentFrontEndService service = new MockStudentFrontEndService();
-            StudentProfile sampleStudent = new StudentProfile("Alex Rivera", "Software Engineering", 3.65);
+            StudentProfile sampleStudent = args.length > 0
+                    ? new StudentProfile(args[0], "Undeclared", 0.0)
+                    : new StudentProfile("Alex Rivera", "Software Engineering", 3.65);
             new StudentPortalFrame(service, sampleStudent).setVisible(true);
         });
     }
