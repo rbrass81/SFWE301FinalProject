@@ -24,7 +24,7 @@ public class LoginController {
     private Label errorLabel;
 
     @FXML
-    private void handleLogin() {
+    private void handleLogin(ActionEvent event) {
 
         String username = usernameField.getText();
         String password = passwordField.getText();
@@ -34,7 +34,12 @@ public class LoginController {
             errorLabel.setText("Please fill in all fields.");
             return;
         }
+        boolean loginSuccessful = UserDatabase.login(usernameField.getText(),passwordField.getText());
 
+        if (loginSuccessful) {
+            errorLabel.setText("Log in Successful");
+            //Enter dashboard
+        }
         else {
             errorLabel.setText("Incorrect username or password.");
         }
